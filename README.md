@@ -2,7 +2,7 @@
 
 > An interactive physics simulation laboratory and numerical computational engine built to explore classical mechanics, kinematics, and dynamics through mathematics, code, and high-fidelity visualization.
 
-[![Tests](https://img.shields.io/badge/tests-22%20passed-10b981.svg)](#automated-testing)
+[![Tests](https://img.shields.io/badge/tests-25%20passed-10b981.svg)](#automated-testing)
 [![Engine](https://img.shields.io/badge/engine-RK4%20%2B%20Velocity%20Verlet-00f0ff.svg)](#physics-engine)
 [![UI](https://img.shields.io/badge/ui-Glassmorphic%20Canvas-a855f7.svg)](#interactive-laboratory-studio)
 
@@ -63,7 +63,7 @@ lab-of-physics/
 ## 🚀 Getting Started
 
 ### 1. Launch Interactive Studio in Browser
-Simply open [`client/index.html`](file:///c:/Users/ankit/Downloads/MY%20PROJECTS/lab-of-physics/client/index.html) or [`index.html`](file:///c:/Users/ankit/Downloads/MY%20PROJECTS/lab-of-physics/index.html) directly in any modern web browser, or serve locally:
+Simply open [`client/index.html`](client/index.html) or [`index.html`](index.html) directly in any modern web browser, or serve locally:
 
 ```bash
 # Using python
