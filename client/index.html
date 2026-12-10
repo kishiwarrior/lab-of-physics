@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab of Physics — Interactive Physics Simulation Studio</title>
+  <meta name="description" content="Interactive laboratory for exploring classical mechanics, projectile motion with aerodynamic drag, harmonic oscillators, and orbital physics.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="logo-group">
+      <div class="logo-badge">⚛</div>
+      <div>
+        <h1 class="logo-title">Lab of Physics</h1>
+        <div class="logo-subtitle">Interactive Physics Engine</div>
+      </div>
+    </div>
+
+    <!-- Lab Switcher Tabs -->
+    <div class="lab-tabs" role="tablist">
+      <button class="tab-btn active" id="tabProjectile" role="tab" aria-selected="true">
+        <span>🚀</span> Projectile Lab
+      </button>
+      <button class="tab-btn" id="tabHarmonic" role="tab" aria-selected="false">
+        <span>〰️</span> Harmonic & Pendulum
+      </button>
+    </div>
+
+    <div class="header-status">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="engineStatus">RK4 Engine Active</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Studio Layout -->
+  <main class="app-container">
+    
+    <!-- LEFT: Canvas Viewport & Real-time Charts -->
+    <section class="viewport-card">
+      
+      <!-- Top Action Toolbar -->
+      <div class="viewport-toolbar">
+        <div class="toolbar-left">
+          <button class="btn-icon btn-primary" id="btnLaunch" title="Launch Simulation">
+            <span>▶</span> <span id="launchBtnText">Fire</span>
+          </button>
+          <button class="btn-icon" id="btnPause" title="Pause / Resume">
+            <span>⏸</span> Pause
+          </button>
+          <button class="btn-icon" id="btnReset" title="Reset Simulation">
+            <span>↺</span> Reset
+          </button>
+          
+          <div style="margin-left: 0.5rem; display: flex; align-items: center; gap: 4px;">
+            <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">SPEED:</span>
+            <button class="chip-btn active" id="speed1x" style="padding: 2px 8px;">1x</button>
+            <button class="chip-btn" id="speedHalf" style="padding: 2px 8px;">0.5x</button>
+            <button class="chip-btn" id="speedSlow" style="padding: 2px 8px;">0.25x</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="toggle-chip active" id="toggleVectors">
+            <input type="checkbox" id="chkVectors" checked style="display:none;">
+            <span>📐 Vectors</span>
+          </label>
+          <label class="toggle-chip active" id="toggleTrails">
+            <input type="checkbox" id="chkTrails" checked style="display:none;">
+            <span>✨ Trails</span>
+          </label>
+          <label class="toggle-chip active" id="toggleTarget">
+            <input type="checkbox" id="chkTarget" checked style="display:none;">
+            <span>🎯 Target</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Main Interactive Canvas -->
+      <div class="canvas-wrapper">
+        <canvas id="simulationCanvas"></canvas>
+        
+        <!-- Live Telemetry HUD -->
+        <div class="canvas-hud">
+          <div class="hud-pill">
+            <span class="hud-label">TIME</span>
+            <span class="hud-val" id="hudTime">0.00 s</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">SPEED</span>
+            <span class="hud-val" id="hudSpeed">0.0 m/s</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">ALTITUDE</span>
+            <span class="hud-val" id="hudAltitude">0.0 m</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">DISTANCE</span>
+            <span class="hud-val" id="hudDistance">0.0 m</span>
+          </div>
+          <div class="hud-pill" id="targetHitPill" style="display:none; border-color: var(--accent-emerald); color: var(--accent-emerald);">
+            <span>🎯 TARGET HIT!</span>
+          </div>
+        </div>
+
+        <!-- Trajectory Legend -->
+        <div class="hud-legend" id="hudLegend">
+          <div class="legend-item">
+            <span class="legend-line vacuum"></span>
+            <span>Ideal Vacuum</span>
+          </div>
+          <div class="legend-item" id="legendDragItem" style="display:none;">
+            <span class="legend-line drag"></span>
+            <span>With Air Drag</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Graphs Strip -->
+      <div class="charts-strip">
+        <div class="chart-box">
+          <div class="chart-header">
+            <span id="chart1Title">Trajectory / Height vs Time</span>
+            <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 0.72rem;">y(t)</span>
+          </div>
+          <canvas class="chart-canvas" id="chartAltitude"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="chart-header">
+            <span id="chart2Title">Mechanical Energy (J)</span>
+            <span style="color: var(--accent-amber); font-family: var(--font-mono); font-size: 0.72rem;">Ke / Pe / Total</span>
+          </div>
+          <canvas class="chart-canvas" id="chartEnergy"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: Controls Sidebar -->
+    <aside class="controls-sidebar">
+      
+      <!-- ================= PROJECTILE CONTROLS ================= -->
+      <div id="projectileControls">
+        
+        <!-- Kinematics Card -->
+        <div class="control-card">
+          <div class="card-title">
+            <span class="card-title-icon">🎯</span> Kinematics & Launch
+          </div>
+
+          <!-- Launch Velocity -->
+          <div class="field-group">
+            <div class="field-label">
+              <span>Launch Speed ($v_0$)</span>
+              <span class="field-value" id="valVelocity">25 m/s</span>
+            </div>
+            <input type="range" id="sliderVelocity" min="1" max="80" value="25" step="0.5">
+          </div>
+
+          <!-- Launch Angle -->
+          <div class="field-group">
+            <div class="field-label">
+              <span>Launch Angle ($\theta$)</span>
+              <span class="field-value" id="valAngle">45°</span>
+            </div>
+            <input type="range" id="sliderAngle" min="0" max="90" value="45" step="1">
+            <div class="quick-chips">
+              <button class="chip-btn" data-angle="15">15°</button>
+              <button class="chip-btn" data-angle="30">30°</button>
+              <button class="chip-btn active" data-angle="45">45°</button>
+              <button class="chip-btn" data-angle="60">60°</button>
+              <button class="chip-btn" data-angle="75">75°</button>
+            </div>
+          </div>
+
+          <!-- Cliff Height -->
+          <div class="field-group">
+            <div class="field-label">
+              <span>Platform Elevation ($y_0$)</span>
+              <span class="field-value" id="valElevation">0 m</span>
+            </div>
+            <input type="range" id="sliderElevation" min="0" max="40" value="0" step="1">
+          </div>
+        </div>
+
+        <!-- Environment & Gravity Card -->
+        <div class="control-card">
+          <div class="card-title">
+            <span class="card-title-icon">🪐</span> Gravitational Field
+          </div>
+
+          <div class="celestial-grid">
+            <button class="celestial-btn active" data-gravity="9.81">
+              <span>🌍 Earth</span>
+              <span class="celestial-val">9.81 m/s²</span>
+            </button>
+            <button class="celestial-btn" data-gravity="1.62">
+              <span>🌑 Moon</span>
+              <span class="celestial-val">1.62 m/s²</span>
+            </button>
+            <button class="celestial-btn" data-gravity="3.72">
+              <span>🔴 Mars</span>
+              <span class="celestial-val">3.72 m/s²</span>
+            </button>
+            <button class="celestial-btn" data-gravity="24.79">
+              <span>⚡ Jupiter</span>
+              <span class="celestial-val">24.79 m/s²</span>
+            </button>
+          </div>
+
+          <div class="field-group" style="margin-top: 0.35rem;">
+            <div class="field-label">
+              <span>Custom Gravity ($g$)</span>
+              <span class="field-value" id="valGravity">9.81 m/s²</span>
+            </div>
+            <input type="range" id="sliderGravity" min="0.5" max="30" value="9.81" step="0.1">
+          </div>
+        </div>
+
+        <!-- Aerodynamics Card -->
+        <div class="control-card">
+          <div class="card-title" style="justify-content: space-between;">
+            <div style="display:flex; align-items:center; gap: 0.5rem;">
+              <span class="card-title-icon">💨</span> Aerodynamic Drag
+            </div>
+            <label class="toggle-chip" id="toggleDrag">
+              <input type="checkbox" id="chkDrag" style="display:none;">
+              <span id="dragStatusText">Disabled</span>
+            </label>
+          </div>
+
+          <div id="dragParamsGroup" style="display: none; flex-direction: column; gap: 0.85rem;">
+            <div class="field-group">
+              <div class="field-label">
+                <span>Projectile Mass ($m$)</span>
+                <span class="field-value" id="valMass">0.5 kg</span>
+              </div>
+              <input type="range" id="sliderMass" min="0.05" max="10" value="0.5" step="0.05">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Drag Coefficient ($C_d$)</span>
+                <span class="field-value" id="valCd">0.47 (Sphere)</span>
+              </div>
+              <input type="range" id="sliderCd" min="0.05" max="1.5" value="0.47" step="0.01">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Air Density ($\rho$)</span>
+                <span class="field-value" id="valRho">1.225 kg/m³</span>
+              </div>
+              <input type="range" id="sliderRho" min="0.1" max="2.5" value="1.225" step="0.025">
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Placement -->
+        <div class="control-card">
+          <div class="card-title">
+            <span class="card-title-icon">🎯</span> Target Challenge
+          </div>
+          <div class="field-group">
+            <div class="field-label">
+              <span>Target Distance ($x_{target}$)</span>
+              <span class="field-value" id="valTargetDist">50 m</span>
+            </div>
+            <input type="range" id="sliderTargetDist" min="10" max="150" value="50" step="1">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= HARMONIC CONTROLS (Hidden by default) ================= -->
+      <div id="harmonicControls" style="display: none; flex-direction: column; gap: 1.25rem;">
+        
+        <div class="control-card">
+          <div class="card-title">
+            <span class="card-title-icon">〰️</span> Oscillator Setup
+          </div>
+
+          <div class="quick-chips" style="margin-bottom: 0.5rem;">
+            <button class="chip-btn active" id="btnOscSpring" style="flex:1;">Spring-Mass</button>
+            <button class="chip-btn" id="btnOscPendulum" style="flex:1;">Pendulum</button>
+          </div>
+
+          <!-- Spring params -->
+          <div id="springParams" style="display:flex; flex-direction: column; gap: 0.85rem;">
+            <div class="field-group">
+              <div class="field-label">
+                <span>Spring Constant ($k$)</span>
+                <span class="field-value" id="valSpringK">25 N/m</span>
+              </div>
+              <input type="range" id="sliderSpringK" min="2" max="100" value="25" step="1">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Oscillator Mass ($m$)</span>
+                <span class="field-value" id="valOscMass">1.0 kg</span>
+              </div>
+              <input type="range" id="sliderOscMass" min="0.1" max="5.0" value="1.0" step="0.1">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Damping Coeff ($c$)</span>
+                <span class="field-value" id="valDamping">0.30 N·s/m</span>
+              </div>
+              <input type="range" id="sliderDamping" min="0" max="10" value="0.3" step="0.05">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Initial Displacement ($x_0$)</span>
+                <span class="field-value" id="valDisp">1.5 m</span>
+              </div>
+              <input type="range" id="sliderDisp" min="0.2" max="3.0" value="1.5" step="0.1">
+            </div>
+          </div>
+
+          <!-- Pendulum params -->
+          <div id="pendulumParams" style="display:none; flex-direction: column; gap: 0.85rem;">
+            <div class="field-group">
+              <div class="field-label">
+                <span>Pendulum Length ($L$)</span>
+                <span class="field-value" id="valPendL">1.5 m</span>
+              </div>
+              <input type="range" id="sliderPendL" min="0.3" max="3.0" value="1.5" step="0.1">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Initial Angle ($\theta_0$)</span>
+                <span class="field-value" id="valPendAngle">35°</span>
+              </div>
+              <input type="range" id="sliderPendAngle" min="5" max="85" value="35" step="1">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>Rotational Damping</span>
+                <span class="field-value" id="valPendDamp">0.05</span>
+              </div>
+              <input type="range" id="sliderPendDamp" min="0" max="0.5" value="0.05" step="0.01">
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Key Analytics Summary Card -->
+      <div class="control-card">
+        <div class="card-title">
+          <span class="card-title-icon">📊</span> Telemetry & Analytics
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-cell">
+            <span class="telemetry-lbl">Total Range</span>
+            <span class="telemetry-num highlight" id="summaryRange">0.00 m</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-lbl">Max Altitude</span>
+            <span class="telemetry-num" id="summaryHeight">0.00 m</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-lbl">Flight Time</span>
+            <span class="telemetry-num" id="summaryTime">0.00 s</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-lbl">Impact Speed</span>
+            <span class="telemetry-num" id="summarySpeed">0.00 m/s</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <footer class="app-footer">
+    Lab of Physics • Interactive Simulation Engine & Numerical Laboratory • Classical Mechanics & RK4 Solvers
+  </footer>
+
+  <!-- Simulation Engines & App Scripts -->
+  <script src="../physics-engine/projectile/projectilesim.js"></script>
+  <script src="../physics-engine/harmonic/harmonicSim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
