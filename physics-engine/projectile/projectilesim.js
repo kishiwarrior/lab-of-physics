@@ -179,7 +179,9 @@ function simulateProjectile(
             numVy + timeStep * k3.dvy
         );
 
+        const prevX = numX;
         const prevY = numY;
+        const prevVx = numVx;
         const prevVy = numVy;
 
         numX += (timeStep / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
@@ -205,9 +207,9 @@ function simulateProjectile(
             // Linear interpolation back to exact ground landing y = 0
             const fraction = (0 - prevY) / (numY - prevY);
             const finalT = (numT - timeStep) + fraction * timeStep;
-            const finalX = (numX - (numX - (numericalTrajectory[numericalTrajectory.length - 1]?.x || 0)) * (1 - fraction));
-            const finalVx = numVx;
-            const finalVy = numVy;
+            const finalX = prevX + (numX - prevX) * fraction;
+            const finalVx = prevVx + (numVx - prevVx) * fraction;
+            const finalVy = prevVy + (numVy - prevVy) * fraction;
             const energies = calcEnergy(finalVx, finalVy, 0);
 
             numericalTrajectory.push({

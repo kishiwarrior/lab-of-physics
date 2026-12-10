@@ -94,6 +94,22 @@ console.log("\n[3] Projectile Motion: Aerodynamic Drag Effect");
     const endE = withDrag.trajectory[withDrag.trajectory.length - 1].totalEnergy;
     assert(endE < startE, "Air drag dissipates mechanical energy over flight time");
 
+
+    const coarseStep = simulateProjectile(30, 45, 9.81, 0.1, {
+        airResistance: true,
+        mass: 0.2,
+        dragCoefficient: 0.5,
+        crossSectionalArea: 0.02
+    });
+    const fineStep = simulateProjectile(30, 45, 9.81, 0.001, {
+        airResistance: true,
+        mass: 0.2,
+        dragCoefficient: 0.5,
+        crossSectionalArea: 0.02
+    });
+    const coarseImpactVy = coarseStep.trajectory[coarseStep.trajectory.length - 1].vy;
+    const fineImpactVy = fineStep.trajectory[fineStep.trajectory.length - 1].vy;
+    assertClose(coarseImpactVy, fineImpactVy, 0.03, "Impact velocity is interpolated to the ground crossing");
 }
 
 // --- 4. Input Validation & Edge Cases ---
