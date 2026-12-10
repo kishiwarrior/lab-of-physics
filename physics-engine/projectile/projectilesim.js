@@ -13,16 +13,16 @@ function simulateProjectile(
     options = {}
 ) {
     // Validate inputs
-    if (initialVelocity <= 0) {
+    if (!Number.isFinite(initialVelocity) || initialVelocity <= 0) {
         throw new Error("Initial velocity must be greater than 0.");
     }
-    if (launchAngle < 0 || launchAngle > 90) {
+    if (!Number.isFinite(launchAngle) || launchAngle < 0 || launchAngle > 90) {
         throw new Error("Launch angle must be between 0 and 90 degrees.");
     }
-    if (gravity <= 0) {
+    if (!Number.isFinite(gravity) || gravity <= 0) {
         throw new Error("Gravity must be greater than 0.");
     }
-    if (timeStep <= 0) {
+    if (!Number.isFinite(timeStep) || timeStep <= 0) {
         throw new Error("Time step must be greater than 0.");
     }
 

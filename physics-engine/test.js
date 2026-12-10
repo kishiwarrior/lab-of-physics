@@ -107,6 +107,14 @@ console.log("\n[4] Input Validation & Edge Cases");
     try { simulateProjectile(10, 95); } catch (e) { caughtAngle = true; }
     assert(caughtAngle, "Rejects angle > 90 degrees");
 
+    let caughtNonFinite = false;
+    try { simulateProjectile(Number.NaN, 45); } catch (e) { caughtNonFinite = true; }
+    assert(caughtNonFinite, "Rejects non-finite initial velocity");
+
+    caughtNonFinite = false;
+    try { simulateProjectile(10, 45, 9.81, Number.POSITIVE_INFINITY); } catch (e) { caughtNonFinite = true; }
+    assert(caughtNonFinite, "Rejects non-finite time step");
+
     // Vertical launch (90 degrees)
     const vert = simulateProjectile(20, 90, 9.81, 0.01);
     assertClose(vert.range, 0, 0.01, "90-degree launch has zero horizontal range");
