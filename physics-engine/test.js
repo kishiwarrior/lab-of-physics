@@ -152,6 +152,9 @@ console.log("\n[5] Harmonic Oscillator: Mass-Spring System");
     const initialAmp = Math.abs(damped.trajectory[0].displacement);
     const lateAmp = Math.abs(damped.trajectory[damped.trajectory.length - 1].displacement);
     assert(lateAmp < initialAmp, "Damping reduces displacement amplitude over time");
+
+    const critical = simulateMassSpring({ mass: 1.0, springConstant: 100, dampingCoeff: 20.0, totalTime: 2.0 });
+    assert(critical.regime === "critically_damped", "c = 2*sqrt(mk) identified as 'critically damped'");
 }
 
 // --- 6. Pendulum Simulation ---

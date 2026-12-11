@@ -2,7 +2,7 @@
 
 > An interactive physics simulation laboratory and numerical computational engine built to explore classical mechanics, kinematics, and dynamics through mathematics, code, and high-fidelity visualization.
 
-[![Tests](https://img.shields.io/badge/tests-25%20passed-10b981.svg)](#automated-testing)
+[![Tests](https://img.shields.io/badge/tests-26%20passed-10b981.svg)](#automated-testing)
 [![Engine](https://img.shields.io/badge/engine-RK4%20%2B%20Velocity%20Verlet-00f0ff.svg)](#physics-engine)
 [![UI](https://img.shields.io/badge/ui-Glassmorphic%20Canvas-a855f7.svg)](#interactive-laboratory-studio)
 
@@ -93,12 +93,12 @@ node physics-engine/test.js
 ==========================================
 [1] Projectile Motion: Analytical Vacuum Solution ... ✓ PASS (4/4)
 [2] Projectile Motion: Elevated Launch Platform   ... ✓ PASS (4/4)
-[3] Projectile Motion: Aerodynamic Drag Effect    ... ✓ PASS (3/3)
-[4] Input Validation & Edge Cases                ... ✓ PASS (4/4)
-[5] Harmonic Oscillator: Mass-Spring System      ... ✓ PASS (5/5)
+[3] Projectile Motion: Aerodynamic Drag Effect    ... ✓ PASS (4/4)
+[4] Input Validation & Edge Cases                ... ✓ PASS (6/6)
+[5] Harmonic Oscillator: Mass-Spring System      ... ✓ PASS (6/6)
 [6] Classical Mechanics: Simple Pendulum          ... ✓ PASS (2/2)
 ==========================================
- SUMMARY: 25 Passed, 0 Failed
+ SUMMARY: 26 Passed, 0 Failed
 ==========================================
 ```
 
