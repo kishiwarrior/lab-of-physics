@@ -98,7 +98,7 @@ node physics-engine/test.js
 [5] Harmonic Oscillator: Mass-Spring System      ... ✓ PASS (5/5)
 [6] Classical Mechanics: Simple Pendulum          ... ✓ PASS (2/2)
 ==========================================
- SUMMARY: 22 Passed, 0 Failed
+ SUMMARY: 25 Passed, 0 Failed
 ==========================================
 ```
 
